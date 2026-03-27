@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+     <html lang="en">
+     <head>
+     <meta charset="UTF-8"/>
+     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+     <title>Ultrahuman — Cold Outreach Deck</title>
+     <style>
+     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+     :root {
+       --green:#0EFC6D; --gdim:rgba(14,252,109,0.12); --gborder:rgba(14,252,109,0.28);
+       --amber:#FBBF24; --adim:rgba(251,191,36,0.1);  --aborder:rgba(251,191,36,0.3);
+       --red:#F87171;   --rdim:rgba(248,113,113,0.1);  --rborder:rgba(248,113,113,0.28);
+       --bg:#060606; --card:rgba(255,255,255,0.04); --cborder:rgba(255,255,255,0.08);
+       --w:#fff; --g1:#f0f0f0; --g2:#a0a0a0; --g3:#505050; --g4:#1e1e1e;
+       --fw:1280px; --fh:720px;
+     }
+
+     *{margin:0;padding:0;box-sizing:border-box;}
+     html,body{height:100%;background:#111;font-family:'Inter',-apple-system,'Helvetica
+     Neue',sans-serif;overflow:hidden;}
+
+     #shell{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;backgr
+     ound:#0e0e0e;}
+
+     #frame{
+       position:relative;width:var(--fw);height:var(--fh);
+       background:var(--bg);overflow:hidden;
+       box-shadow:0 40px 120px rgba(0,0,0,0.8);
+     }
+
+     .slide{
+       position:absolute;inset:0;padding:56px 72px;
+       opacity:0;pointer-events:none;
+       transition:opacity 0.35s ease;
+       display:flex;flex-direction:column;
+     }
+     .slide.active{opacity:1;pointer-events:auto;}
+
+     #progress{position:absolute;top:0;left:0;height:3px;background:var(--green);transition:width 0.35s
+     ease;z-index:10;}
+
+     #controls{
+       position:absolute;bottom:24px;left:50%;transform:translateX(-50%);
+       display:flex;align-items:center;gap:12px;z-index:20;
+     }
+     .ctrl-btn{
+       width:36px;height:36px;border-radius:10px;border:1px solid var(--cborder);
+       background:rgba(255,255,255,0.05);color:var(--g2);font-size:16px;
+       cursor:pointer;display:flex;align-items:center;justify-content:center;
+       transition:background 0.2s,color 0.2s; text-decoration:none;
+     }
+     .ctrl-btn:hover{background:rgba(255,255,255,0.1);color:var(--w);}
+     #slide-counter{font-size:12px;color:var(--g3);font-weight:600;letter-spacing:0.06em;min-width:40px;text-align:cen
+     ter;}
+     .ctrl-txt{font-size:11px;padding:0
+     14px;width:auto;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}
+
+     .s-eyebrow{font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--green);margi
+     n-bottom:14px;display:flex;align-items:center;gap:10px;}
+     .s-eyebrow::before{content:'';width:24px;height:1px;background:var(--green);flex-shrink:0;}
+     .s-title{font-size:48px;font-weight:800;letter-spacing:-0.03em;line-height:1.05;color:var(--w);}
+     .s-title.xl{font-size:60px;}
+     .s-sub{font-size:17px;color:var(--g2);line-height:1.65;margin-top:12px;}
+     .s-label{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--g3);margin-bot
+     tom:8px;}
+
+     .card{background:var(--card);border:1px solid var(--cborder);border-radius:14px;padding:22px;}
+     .card.green{background:var(--gdim);border-color:var(--gborder);}
+     .card.red{background:var(--rdim);border-color:var(--rborder);}
+     .card.amber{background:var(--adim);border-color:var(--aborder);}
+
+     .tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:3px
+      9px;border-radius:100px;}
+     .tag.green{color:var(--green);background:var(--gdim);border:1px solid var(--gborder);}
+     .tag.red{color:var(--red);background:var(--rdim);border:1px solid var(--rborder);}
+     .tag.amber{color:var(--amber);background:var(--adim);border:1px solid var(--aborder);}
+
+     .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+     .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+     .g32{display:grid;grid-template-columns:3fr 2fr;gap:24px;}
+     .g23{display:grid;grid-template-columns:2fr 3fr;gap:24px;}
+
+     .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+     .flow-node{padding:10px
+     18px;border-radius:10px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;}
+     .flow-node.active{background:var(--green);color:#000;}
+     .flow-node.dim{background:var(--card);color:var(--g2);border:1px solid var(--cborder);}
+     .flow-node.broken{background:var(--rdim);color:var(--red);border:1px solid var(--rborder);}
+     .flow-node.amber{background:var(--adim);color:var(--amber);border:1px solid var(--aborder);}
+     .flow-arrow{color:var(--g3);font-size:18px;}
+
+     .s-footer{position:absolute;bottom:20px;left:72px;right:72px;display:flex;justify-content:space-between;align-ite
+     ms:center;font-size:11px;color:var(--g3);font-weight:500;}
+     .divider{height:1px;background:var(--cborder);margin:16px 0;}
+
+     .metric-row{display:grid;grid-template-columns:2fr 1fr 1fr;align-items:center;gap:8px;padding:11px
+     0;border-bottom:1px solid var(--cborder);}
+     .metric-row:last-child{border-bottom:none;}
+     .metric-name{font-size:13px;font-weight:600;color:var(--g1);}
+     .metric-val{font-size:13px;font-weight:700;text-align:center;}
+     .metric-val.current{color:var(--g3);}
+     .metric-val.target{color:var(--green);}
+     .metric-hdr{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;text-align:center;color:
+     var(--g3);}
+
+     </style>
+     </head>
+     <body>
+     <div id="shell">
+     <div id="frame">
+       <div id="progress"></div>
+
+       <!-- ══════════════════════ SLIDE 1 — Title ══ -->
+       <div class="slide active" id="s1">
+         <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+           <div class="s-eyebrow">Cold Outreach · March 2026</div>
+           <div class="s-title xl">Where Ultrahuman<br>loses users — and<br>how to <span 
+     style="color:var(--green);">fix it.</span></div>
+           <div class="s-sub" style="max-width:560px;margin-top:20px;">
+             A focused look at the post-purchase retention funnel, the six friction points costing you early users,
+     and three quick wins I can deliver.
+           </div>
+           <div style="margin-top:36px;display:flex;gap:10px;align-items:center;">
+             <div style="width:40px;height:40px;border-radius:50%;background:var(--green);color:#000;font-weight:800;f
+     ont-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">SG</div>
+             <div><div style="font-size:14px;font-weight:700;">Shivangi Gupta</div><div 
+     style="font-size:12px;color:var(--g2);">Retention + UX · ex-Dose · USC Marshall + UX Minor</div></div>
+           </div>
+         </div>
+         <div style="position:absolute;right:0;top:0;width:520px;height:100%;background:radial-gradient(ellipse at 75%
+      45%,rgba(14,252,109,0.06) 0%,transparent 65%);pointer-events:none;"></div>
+         <div class="s-footer"><span>Ultrahuman — Retention Pitch</span><span>1 / 7</span></div>
+       </div>
+
+       <!-- ══════════════════════ SLIDE 2 — The gap ══ -->
+       <div class="slide" id="s2">
+         <div class="s-eyebrow">The Core Gap</div>
+         <div class="s-title" style="font-size:40px;margin-bottom:28px;">The loop breaks before<br>action ever
+     happens.</div>
+         <div style="flex:1;display:flex;flex-direction:column;gap:20px;justify-content:center;">
+           <div>
+             <div class="s-label" style="color:var(--red);">What's happening now</div>
+             <div class="flow" style="margin-top:10px;">
+               <div class="flow-node active">Data</div><div class="flow-arrow">→</div>
+               <div class="flow-node active">Insight</div><div class="flow-arrow" style="color:var(--red);">✕</div>
+               <div class="flow-node broken">Action</div><div class="flow-arrow" style="color:var(--g3);">→</div>
+               <div class="flow-node dim" style="opacity:0.4;">Habit</div><div class="flow-arrow" 
+     style="color:var(--g3);">→</div>
+               <div class="flow-node dim" style="opacity:0.4;">Outcome</div>
+             </div>
+           </div>
+           <div>
+             <div class="s-label" style="color:var(--green);">What it needs to be</div>
+             <div class="flow" style="margin-top:10px;">
+               <div class="flow-node active">Data</div><div class="flow-arrow">→</div>
+               <div class="flow-node active">Insight</div><div class="flow-arrow">→</div>
+               <div class="flow-node amber">Action</div><div class="flow-arrow">→</div>
+               <div class="flow-node amber">Habit</div><div class="flow-arrow">→</div>
+               <div class="flow-node active">Outcome</div>
+             </div>
+           </div>
+           <div class="card green" style="padding:20px 24px;">
+             <div style="font-size:15px;color:var(--g1);line-height:1.6;">Your CGM users have a ~95% retention rate
+     because glucose data makes action <strong style="color:var(--green);">undeniable</strong> — "your glucose is
+     spiking" demands a response. The Ring needs to create the same urgency. It can. It just isn't yet.</div>
+           </div>
+         </div>
+         <div class="s-footer"><span>Ultrahuman — Retention Pitch</span><span>2 / 7</span></div>
+       </div>
+
+       <!-- ══════════════════════ SLIDE 3 — Where they drop ══ -->
+       <div class="slide" id="s3">
+         <div class="s-eyebrow">The Drop-Off</div>
+         <div class="s-title" style="font-size:38px;margin-bottom:24px;">Three windows where you're<br>losing users
+     you shouldn't.</div>
+         <div style="flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center;">
+           <div class="card" style="display:grid;grid-template-columns:120px 1fr
+     1fr;gap:16px;align-items:center;border-left:3px solid var(--red);">
+             <div style="text-align:center;"><div style="font-size:28px;font-weight:800;color:var(--red);">Days
+     1–7</div><div 
+     style="font-size:10px;color:var(--g3);text-transform:uppercase;letter-spacing:0.08em;margin-top:2px;">Biggest
+     drop</div></div>
+             <div><div style="font-size:13px;font-weight:700;color:var(--g1);">No onboarding narrative</div><div 
+     style="font-size:12px;color:var(--g2);margin-top:3px;">App shows raw numbers. No "what does this mean for me?"
+     User disengages before habit forms.</div></div>
+             <div><span class="tag red">Issue 01: Critical</span><div 
+     style="font-size:12px;color:var(--g2);margin-top:6px;">Fix: Guided 7-day journey. First insight in 48 hrs.
+     Progressive metric unlock.</div></div>
+           </div>
+           <div class="card" style="display:grid;grid-template-columns:120px 1fr
+     1fr;gap:16px;align-items:center;border-left:3px solid var(--amber);">
+             <div style="text-align:center;"><div style="font-size:28px;font-weight:800;color:var(--amber);">Days
+     30–60</div><div style="font-size:10px;color:var(--g3);text-transform:uppercase;letter-spacing:0.08em;margin-top:2
+     px;">Fatigue</div></div>
+             <div><div style="font-size:13px;font-weight:700;color:var(--g1);">Notification overload</div><div 
+     style="font-size:12px;color:var(--g2);margin-top:3px;">10–12 PowerPlugs/day with jargon. Users mute everything.
+     The product's main value delivery channel goes dark.</div></div>
+             <div><span class="tag amber">Issue 03: High</span><div 
+     style="font-size:12px;color:var(--g2);margin-top:6px;">Fix: Week 1 = 2 notifications. Plain language. Progressive
+      unlock based on goal.</div></div>
+           </div>
+           <div class="card" style="display:grid;grid-template-columns:120px 1fr
+     1fr;gap:16px;align-items:center;border-left:3px solid var(--g3);">
+             <div style="text-align:center;"><div style="font-size:28px;font-weight:800;color:var(--g2);">12+
+     months</div><div style="font-size:10px;color:var(--g3);text-transform:uppercase;letter-spacing:0.08em;margin-top:
+     2px;">Hardware</div></div>
+             <div><div style="font-size:13px;font-weight:700;color:var(--g1);">Battery failure = public
+     churn</div><div style="font-size:12px;color:var(--g2);margin-top:3px;">Hardware issue hits. Support is
+     unresponsive. User goes to Trustpilot. Warranty policy makes it worse.</div></div>
+             <div><span class="tag" style="color:var(--g2);background:rgba(255,255,255,0.05);border:1px solid
+     var(--cborder);">Issue 05: Medium</span><div style="font-size:12px;color:var(--g2);margin-top:6px;">Fix:
+     Proactive triggers, 3-day replacement guarantee, warranty clock reset.</div></div>
+           </div>
+         </div>
+         <div class="s-footer"><span>Ultrahuman — Retention Pitch</span><span>3 / 7</span></div>
+       </div>
+
+       <!-- ══════════════════════ SLIDE 4 — Three Quick Wins ══ -->
+       <div class="slide" id="s4">
+         <div class="s-eyebrow">Quick Wins</div>
+         <div class="s-title" style="font-size:40px;margin-bottom:28px;">Three things I'd do in<br><span 
+     style="color:var(--green);">the first 30 days.</span></div>
+         <div class="g3" style="flex:1;gap:16px;align-content:center;">
+           <div class="card green" style="padding:28px;display:flex;flex-direction:column;gap:10px;">
+             <div style="font-size:32px;font-weight:900;letter-spacing:-0.04em;color:var(--green);opacity:0.35;line-he
+     ight:1;">01</div>
+             <div style="font-size:16px;font-weight:800;letter-spacing:-0.01em;">Email Lifecycle Audit</div>
+             <div style="font-size:13px;color:var(--g1);line-height:1.6;">Map every email sent in the first 30 days
+     post-purchase. Identify missing triggers (Day 3 no-open, Day 7 streak break). Draft a 12-email sequence with
+     copy.</div>
+             <div class="divider" style="border-color:var(--gborder);margin:8px 0;"></div>
+             <div style="font-size:11px;color:var(--green);font-weight:600;">From Dose: Day 10 win-back email
+     recovered 14% of lapsed cohort</div>
+           </div>
+           <div class="card amber" style="padding:28px;display:flex;flex-direction:column;gap:10px;">
+             <div style="font-size:32px;font-weight:900;letter-spacing:-0.04em;color:var(--amber);opacity:0.35;line-he
+     ight:1;">02</div>
+             <div style="font-size:16px;font-weight:800;letter-spacing:-0.01em;">Onboarding Flow Audit</div>
+             <div style="font-size:13px;color:var(--g1);line-height:1.6;">Heuristic evaluation of the first 7 days
+     in-app. Annotated screen map. Benchmark against Oura's onboarding. Plain-language rewrite for top 5 friction
+     screens.</div>
+             <div class="divider" style="border-color:var(--aborder);margin:8px 0;"></div>
+             <div style="font-size:11px;color:var(--amber);font-weight:600;">Oura shows a personalised "baseline" card
+      after Night 1. Ultrahuman doesn't.</div>
+           </div>
+           <div class="card" style="padding:28px;display:flex;flex-direction:column;gap:10px;">
+             <div 
+     style="font-size:32px;font-weight:900;letter-spacing:-0.04em;color:var(--g3);opacity:0.5;line-height:1;">03</div>
+             <div style="font-size:16px;font-weight:800;letter-spacing:-0.01em;">Notification Rewrite</div>
+             <div style="font-size:13px;color:var(--g1);line-height:1.6;">Inventory all PowerPlugs over 7 days.
+     Plain-language audit. Propose a progressive cadence model (Week 1: 2 max). Rewrite all notifications above Grade
+     10 reading level.</div>
+             <div class="divider" style="margin:8px 0;"></div>
+             <div style="font-size:11px;color:var(--g2);font-weight:600);">"Sympathetic activation" → "Your body is in
+      stress mode. A 5-min walk could help."</div>
+           </div>
+         </div>
+         <div class="s-footer"><span>Ultrahuman — Retention Pitch</span><span>4 / 7</span></div>
+       </div>
+
+       <!-- ══════════════════════ SLIDE 5 — Why this fit ══ -->
+       <div class="slide" id="s5">
+         <div class="s-eyebrow">Why This Fit</div>
+         <div class="s-title" style="font-size:40px;margin-bottom:28px;">The overlap you rarely<br>find in <span 
+     style="color:var(--green);">one person.</span></div>
+         <div class="g2" style="flex:1;gap:16px;align-content:center;">
+           <div style="display:flex;flex-direction:column;gap:12px;">
+             <div class="card" style="display:flex;gap:14px;align-items:flex-start;">
+               <div style="font-size:24px;flex-shrink:0;">📈</div>
+               <div><div style="font-size:14px;font-weight:700;margin-bottom:4px;">Retention data experience —
+     Dose</div><div style="font-size:13px;color:var(--g2);line-height:1.55;">Multi-product cohort analysis across
+     SKUs. 30/60/90-day retention dashboards. Re-engagement logic for lapsed subscribers. This is the work Ultrahuman
+     needs.</div></div>
+             </div>
+             <div class="card" style="display:flex;gap:14px;align-items:flex-start;">
+               <div style="font-size:24px;flex-shrink:0;">🎨</div>
+               <div><div style="font-size:14px;font-weight:700;margin-bottom:4px;">UX Minor — USC Dornsife</div><div 
+     style="font-size:13px;color:var(--g2);line-height:1.55;">Formal grounding in heuristic evaluation, IA design, and
+      usability testing. Not self-taught. Bridges design recommendations and product team vocabulary.</div></div>
+             </div>
+             <div class="card" style="display:flex;gap:14px;align-items:flex-start;">
+               <div style="font-size:24px;flex-shrink:0;">🌏</div>
+               <div><div style="font-size:14px;font-weight:700;margin-bottom:4px;">Indian market fluency</div><div 
+     style="font-size:13px;color:var(--g2);line-height:1.55;">Grew up in Delhi. Understand the cultural context of
+     Ultrahuman's home market — where you're actively investing to grow from 8–9% of revenue.</div></div>
+             </div>
+           </div>
+           <div class="card green" style="display:flex;flex-direction:column;justify-content:center;padding:32px;">
+             <div class="s-label" style="color:var(--green);">The rare overlap</div>
+             <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;color:var(--green);margin:12px
+     0;line-height:1.3;">UX vocabulary + retention data + health product context</div>
+             <div class="divider" style="border-color:var(--gborder);"></div>
+             <div style="font-size:14px;color:var(--g1);line-height:1.65;margin-top:8px;">Most UX people don't have
+     retention data chops. Most retention analysts don't have UX vocabulary. You need both — especially right now,
+     rebuilding trust after the Oura dispute.</div>
+             <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:6px;">
+               <span class="tag green">Retention Data</span>
+               <span class="tag green">UX Heuristics</span>
+               <span class="tag green">Email Flows</span>
+               <span class="tag green">Hindi / English</span>
+             </div>
+           </div>
+         </div>
+         <div class="s-footer"><span>Ultrahuman — Retention Pitch</span><span>5 / 7</span></div>
+       </div>
+
+       <!-- ══════════════════════ SLIDE 6 — What I'd move ══ -->
+       <div class="slide" id="s6">
+         <div class="s-eyebrow">Metrics I'd Move</div>
+         <div class="s-title" style="font-size:40px;margin-bottom:24px;">What success looks like —<br><span 
+     style="color:var(--green);">measured.</span></div>
+         <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:0;">
+           <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:8px;">
+             <div class="metric-hdr" style="text-align:left;padding-left:4px;">Metric</div>
+             <div class="metric-hdr">Today (est.)</div>
+             <div class="metric-hdr" style="color:var(--green);">Target</div>
+           </div>
+           <div class="metric-row"><div class="metric-name">Day 7 Activation Rate</div><div class="metric-val
+     current">40–50%</div><div class="metric-val target">65%</div></div>
+           <div class="metric-row"><div class="metric-name">30-Day Retention</div><div class="metric-val
+     current">55–65%</div><div class="metric-val target">75%</div></div>
+           <div class="metric-row"><div class="metric-name">Notification → Action Rate</div><div class="metric-val
+     current">&lt;10%</div><div class="metric-val target">25%</div></div>
+           <div class="metric-row"><div class="metric-name">DAU/WAU Engagement Ratio</div><div class="metric-val
+     current">25–35%</div><div class="metric-val target">50%</div></div>
+           <div class="metric-row"><div class="metric-name">Support CSAT</div><div class="metric-val
+     current">~65%</div><div class="metric-val target">88%</div></div>
+         </div>
+         <div style="margin-top:14px;font-size:12px;color:var(--g3);">* Estimates from documented UX friction +
+     industry benchmarks. Detailed methodology available on request.</div>
+         <div class="s-footer"><span>Ultrahuman — Retention Pitch</span><span>6 / 7</span></div>
+       </div>
+
+       <!-- ══════════════════════ SLIDE 7 — CTA ══ -->
+       <div class="slide" id="s7" style="justify-content:center;align-items:center;text-align:center;">
+         <div style="position:relative;z-index:1;max-width:700px;">
+           <div class="s-eyebrow" style="justify-content:center;">One ask</div>
+           <div style="font-size:52px;font-weight:800;letter-spacing:-0.04em;line-height:1.05;margin-bottom:20px;">20
+     minutes.<br><span style="color:var(--green);">That's all.</span></div>
+           <div style="font-size:17px;color:var(--g2);line-height:1.7;margin-bottom:32px;">I've already done the
+     research. I know where the funnel leaks. I have a proposed fix for each one.<br>Let me walk you through it — and
+     if it's useful, let's find a way to work together.</div>
+           <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:36px;">
+             <div style="padding:16px 24px;background:var(--green);border-radius:12px;color:#000;font-weight:700;font-
+     size:13px;letter-spacing:0.04em;">Book a 20-min call</div>
+             <div style="padding:16px 24px;background:var(--card);border:1px solid var(--cborder);border-radius:12px;c
+     olor:var(--g1);font-weight:700;font-size:13px;letter-spacing:0.04em;">guptashi@usc.edu</div>
+           </div>
+           <div class="divider" style="max-width:400px;margin:0 auto 24px;"></div>
+           <div style="font-size:13px;color:var(--g3);">Shivangi Gupta · USC Marshall '22 · UX Minor · Retention @
+     Dose · linkedin.com/in/shivangi-gupta-420195162</div>
+         </div>
+         <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(14,252,109,0.05)
+     0%,transparent 70%);pointer-events:none;"></div>
+         <div class="s-footer"><span>Ultrahuman — Retention Pitch</span><span>7 / 7</span></div>
+       </div>
+
+       <!-- CONTROLS -->
+       <div id="controls">
+         <a href="/" class="ctrl-btn ctrl-txt">← Site</a>
+         <button class="ctrl-btn" onclick="prev()">←</button>
+         <span id="slide-counter">1 / 7</span>
+         <button class="ctrl-btn" onclick="next()">→</button>
+         <a href="/deck-full.html" class="ctrl-btn ctrl-txt">Full Deck →</a>
+       </div>
+     </div>
+     </div>
+
+     <script>
+     const slides = document.querySelectorAll('.slide');
+     const total = slides.length;
+     let cur = 0;
+     function go(n) {
+       slides[cur].classList.remove('active');
+       cur = Math.max(0, Math.min(total-1, n));
+       slides[cur].classList.add('active');
+       document.getElementById('slide-counter').textContent = (cur+1) + ' / ' + total;
+       document.getElementById('progress').style.width = ((cur+1)/total*100) + '%';
+     }
+     function next() { go(cur+1); }
+     function prev() { go(cur-1); }
+     document.addEventListener('keydown', e => {
+       if (e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();next();}
+       if (e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();prev();}
+     });
+     function scaleFrame() {
+       const frame = document.getElementById('frame');
+       const s = Math.min(window.innerWidth/1280, window.innerHeight/720) * 0.96;
+       frame.style.transform = `scale(${s})`;
+       frame.style.marginTop = ((window.innerHeight - 720*s)/2) + 'px';
+     }
+     window.addEventListener('resize', scaleFrame);
+     scaleFrame();
+     go(0);
+     </script>
+     </body>
+     </html>
